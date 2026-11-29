@@ -97,9 +97,9 @@ about a second.
 
 ## License
 
-Non-commercial, with credit. See [LICENSE](LICENSE). In short: use it, change
-it and share it in open-source projects, link back to this repo, and don't use
-it commercially.
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) — share and
+adapt it for non-commercial projects, give credit by linking back to this
+repo, and don't use it commercially. The full text is in [LICENSE](LICENSE).
 
 ## Thanks
 
