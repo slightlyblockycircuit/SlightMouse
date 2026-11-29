@@ -17,6 +17,7 @@ from tkinter import colorchooser, messagebox
 import camera_caps
 import config as cfgmod
 import preview_widget
+import shortcuts
 
 TABS = [
     ("general", "General"),
@@ -130,6 +131,32 @@ class SettingsWindow:
         except Exception:
             pass
 
+    def _toggle_startup(self):
+        wanted = bool(self.v["autostart"].get())
+        try:
+            ok = shortcuts.set_autostart(wanted)
+        except Exception:
+            ok = False
+        if not ok:
+            self.v["autostart"].set(not wanted)
+            messagebox.showerror(
+                "SlightMouse",
+                "Could not change the startup shortcut.\n"
+                "Check that your login folder is writable.", parent=self.win)
+
+    def _toggle_desktop(self):
+        wanted = bool(self.v["desktop_icon"].get())
+        try:
+            ok = shortcuts.set_desktop_shortcut(wanted)
+        except Exception:
+            ok = False
+        if not ok:
+            self.v["desktop_icon"].set(not wanted)
+            messagebox.showerror(
+                "SlightMouse",
+                "Could not change the desktop shortcut.\n"
+                "Check that your desktop folder is writable.", parent=self.win)
+
     def _make_vars(self):
         s = self.state
         self.v = {
@@ -152,6 +179,9 @@ class SettingsWindow:
                 value=cfgmod.format_duration(s.get("sleep_after", 0))),
             "clap_sensitivity": tk.StringVar(
                 value=s.get("clap_sensitivity", "loose")),
+            "autostart": tk.BooleanVar(value=shortcuts.autostart_enabled()),
+            "desktop_icon": tk.BooleanVar(
+                value=shortcuts.desktop_shortcut_exists()),
         }
         disabled = set(s["gestures"]["disabled"])
         self.v["builtin"] = {
@@ -430,6 +460,23 @@ class SettingsWindow:
         self._hint(card, "The primary hand moves the cursor and clicks. The other "
                          "hand keeps volume, scroll and the ring shortcuts. "
                          "SlightMouse always follows the Windows light/dark theme.")
+
+        self._section("Startup")
+        card = self._card()
+        signin = self._check(card, "Start SlightMouse when I sign in",
+                             self.v["autostart"])
+        signin.configure(command=self._toggle_startup)
+        signin.pack(fill="x", pady=(0, 4))
+        desktop = self._check(card, "Put a SlightMouse shortcut on the desktop",
+                              self.v["desktop_icon"])
+        desktop.configure(command=self._toggle_desktop)
+        desktop.pack(fill="x", pady=(0, 4))
+        self._hint(card, "These create small launcher files in your login and "
+                          "desktop folders — no admin rights and no background "
+                          "service. On Windows, \"sign in\" means the Startup "
+                          "folder; macOS uses a LaunchAgent and Linux a "
+                          ".desktop entry. The app still runs quietly in the "
+                          "tray either way.")
 
         self._section("Sleep timer")
         card = self._card()

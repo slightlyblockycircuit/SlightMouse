@@ -25,6 +25,8 @@ replace your keyboard, but it covers the things you do over and over.
 - Settings are saved to `config.json` in the SlightMouse folder under
   `LOCALAPPDATA` (Windows) or your home directory. A broken or missing file
   just falls back to defaults.
+- The General tab can add a desktop shortcut and make SlightMouse start when
+  you sign in. Both are simple launcher files — no installer, no admin rights.
 - Sleep timer cuts detection work after a few seconds without a hand, and
   wakes up again as soon as one comes back.
 - Quality and capture FPS sliders follow your camera's own limits. Quality goes
