@@ -57,6 +57,17 @@ Which hand is "primary" can be swapped in Settings.
 
 You need Python 3.10 or newer and a webcam.
 
+```bash
+python install.py
+```
+
+That creates `.venv`, downloads the libraries from PyPI and starts SlightMouse.
+It only downloads once — running it again just starts the app. Use
+`python install.py --update` to upgrade the libraries, or `--no-launch` to
+install without starting.
+
+If you'd rather do it by hand:
+
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
