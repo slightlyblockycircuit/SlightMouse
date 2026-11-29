@@ -8,6 +8,13 @@ I built this for the lazy cases: leaning back on the couch, watching something
 in bed, or having your hands full and not wanting to touch a mouse. It won't
 replace your keyboard, but it covers the things you do over and over.
 
+## Where this is at
+
+This is the first version on GitHub — **v0.1**. It includes everything up to
+the desktop shortcut and the start-when-you-sign-in option. There's no older
+public release behind it; this repo starts here. I'll add newer versions as
+the app grows.
+
 ## What it can do
 
 - Cursor follows your open right hand, with smoothing and a small deadzone so
