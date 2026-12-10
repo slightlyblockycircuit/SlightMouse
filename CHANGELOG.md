@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.3
+
+- Sleep-time frame check rate slider: choose how many frames per second the
+  camera is checked while asleep, from 1 up to the camera's own maximum.
+- Fixed phantom clicks and random gestures from a folded hand with the hole
+  aimed at the camera: pinch clicks now reject that foreshortened pose, and
+  finger-fold detection switches to a 3D test when the hand points at the lens.
+- Hold-up gestures (volume/brightness, scroll, Alt+Tab, Ctrl+Tab, fullscreen)
+  are ignored while the hand is aimed at the camera, so that pose can no longer
+  pop the volume flyout, scroll the page or switch tabs.
+- Removed the Horns gesture and the thumb-in-palm gesture.
+
 ## v0.1
 
 First public release.
