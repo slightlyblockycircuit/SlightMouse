@@ -32,7 +32,6 @@ from custom_gestures import (ClapDetector, CustomGesture, GestureEngine,
                              set_primary_hand)
 from Gestures.Fist import FistGesture
 from Gestures.GenericGesture import Gesture
-from Gestures.Horns import HornsGesture
 from Gestures.LPinch import LPinchGesture
 from Gestures.MPinch import MPinchGesture
 from Gestures.Palm import PalmGesture
@@ -40,7 +39,6 @@ from Gestures.RPinch import RPinchGesture
 from Gestures.Ring import RingGesture
 from Gestures.Snap import SnapGesture
 from Gestures.V import VGesture
-from Gestures.ThumbInPalm import ThumbInPalm
 from math_funcs import is_facing_camera, reset_facing
 
 
@@ -187,7 +185,6 @@ class SlightMouse:
         self._hand_tracks = {}
 
 
-        self.disable_gesture  = HornsGesture(False, self.toggle_processing, None, False, 'Right')
         # Fullscreen: hold the V pose for FULLSCREEN_HOLD seconds
         self.fullscreen_gesture = VGesture(True, None, None, True, 'Right')
         self.scroll_gesture   = FistGesture(True, actions.scroll, None, False, 'Right')
@@ -211,7 +208,6 @@ class SlightMouse:
         # Primary-hand fist: vertical = volume, horizontal = brightness (WMI,
         # so the OS pops its normal brightness flyout).
         self.volume_gesture   = FistGesture(True, actions.volume_and_brightness, None, False, 'Left')
-        self.go_back_gesture  = ThumbInPalm(False, actions.go_back, None, True, 'Right')
         # Finger-snap on the secondary hand toggles the skeleton overlay.
         self.snap_gesture     = SnapGesture(False, overlay.toggle_enabled, None, False, 'Left')
 
@@ -311,9 +307,6 @@ class SlightMouse:
         self.cap.set(cv2.CAP_PROP_FPS, wanted_fps)
         self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
-    def toggle_processing(self) -> None:
-        self.react_to_gestures = not self.react_to_gestures
-
     # ── both hands peace sign = permanent exit ────────────────────────────────
     @staticmethod
     def _is_peace(bent) -> bool:
@@ -373,17 +366,20 @@ class SlightMouse:
                 continue
 
         off = self._disabled
+        # A hand aimed down the lens foreshortens its fingers into a fist-like
+        # blob.  The hold-up gestures (volume, scroll, tab switching, full
+        # screen) make no sense pointed at the camera, so ignore them there.
+        # Pinches are handled by their own guard inside the gesture classes.
+        pointing = Gesture.pointing_at_camera(hand_landmarks)
         if "snap" not in off and self.snap_gesture.match(bent, hand_landmarks, handedness):
             return self.snap_gesture
-        if "volume" not in off and self.volume_gesture.match(bent, handedness):
+        if not pointing and "volume" not in off and self.volume_gesture.match(bent, handedness):
             return self.volume_gesture
-        if "scroll" not in off and self.scroll_gesture.match(bent, handedness):
+        if not pointing and "scroll" not in off and self.scroll_gesture.match(bent, handedness):
             return self.scroll_gesture
-        if "horns" not in off and self.disable_gesture.match(bent, handedness):
-            return self.disable_gesture
-        if "alt_tab" not in off and self.alt_tab_gesture.match(bent, handedness):
+        if not pointing and "alt_tab" not in off and self.alt_tab_gesture.match(bent, handedness):
             return self.alt_tab_gesture
-        if "ctrl_tab" not in off and self.ctrl_tab_gesture.match(bent, handedness):
+        if not pointing and "ctrl_tab" not in off and self.ctrl_tab_gesture.match(bent, handedness):
             return self.ctrl_tab_gesture
         if "middle_click" not in off and self.m_pinch_gesture.match(hand_landmarks, handedness):
             return self.m_pinch_gesture
@@ -391,10 +387,8 @@ class SlightMouse:
             return self.l_pinch_gesture
         if "right_click" not in off and self.r_pinch_gesture.match(hand_landmarks, handedness):
             return self.r_pinch_gesture
-        if "fullscreen" not in off and self.fullscreen_gesture.match(bent, handedness):
+        if not pointing and "fullscreen" not in off and self.fullscreen_gesture.match(bent, handedness):
             return self.fullscreen_gesture
-        if "back" not in off and self.go_back_gesture.match(bent, hand_landmarks, handedness):
-            return self.go_back_gesture
 
         return self.r_default_gesture if handedness == "Right" else self.l_default_gesture
 
@@ -410,9 +404,35 @@ class SlightMouse:
 
     @staticmethod
     def _bent_fingers(hand_landmarks):
+        lm = hand_landmarks.landmark
+        wrist = lm[0]
+        # "Tip below knuckle" only holds while the hand faces the camera
+        # upright.  A fist / OK shape aimed at the lens projects its tips onto
+        # the palm, so that test calls every finger curled and fires phantom
+        # volume, scroll, alt-tab and fullscreen gestures.  When the hand is
+        # aimed at the camera, decide by true 3D fold instead: a curled tip is
+        # closer to the wrist than the joint next to it.
+        dx = lm[9].x - wrist.x
+        dy = lm[9].y - wrist.y
+        dz = lm[9].z - wrist.z
+        flat = math.hypot(dx, dy)
+        deep = math.hypot(dx, dy, dz)
+        pointing = deep > 1e-6 and (flat / deep) < 0.85
+
         bent = set()
-        for tip, pip in FINGER_TIPS.items():
-            if hand_landmarks.landmark[tip].y > hand_landmarks.landmark[pip].y:
+        if pointing:
+            for tip, joint in FINGER_TIPS.items():
+                d_tip = math.hypot(lm[tip].x - wrist.x, lm[tip].y - wrist.y,
+                                   lm[tip].z - wrist.z)
+                d_joint = math.hypot(lm[joint].x - wrist.x,
+                                     lm[joint].y - wrist.y,
+                                     lm[joint].z - wrist.z)
+                if d_tip < d_joint * 1.02:
+                    bent.add(tip)
+            return bent
+
+        for tip, joint in FINGER_TIPS.items():
+            if lm[tip].y > lm[joint].y:
                 bent.add(tip)
         return bent
 
@@ -558,9 +578,14 @@ class SlightMouse:
             except Exception:
                 ret, frame = False, None
             self._last_cap_t = time.monotonic()
-            self._last_read_t = time.time()
 
             if ret and frame is not None:
+                # Only a *successful* read proves the camera is alive. Stamping
+                # failed reads kept the watchdog blind to a camera that returns
+                # errors quickly (unplugged / taken by another app), so it never
+                # reopened the capture. This is the "gestures silently die"
+                # freeze fix.
+                self._last_read_t = time.time()
                 frame = self._prepare_frame(frame)
                 with self._frame_lock:
                     self._latest_frame = frame
@@ -576,6 +601,7 @@ class SlightMouse:
     def _controller_loop(self) -> None:
         prev_both_fists = False
         last_seq = -1
+        now_sleep_probe = 0.0  # last MediaPipe check while asleep (seconds)
 
         # Bound once: this loop runs on every camera frame.
         rec_mod = rec
@@ -652,11 +678,21 @@ class SlightMouse:
                     continue
                 last_seq = seq
 
-                # Only the opt-in sleep timer probes occasionally.  With sleep
-                # off (default) every frame is processed at full rate.
-                if sleeping and seq % IDLE_PROBE_EVERY != 0:
-                    nap(0.02)
-                    continue
+                # Only the opt-in sleep timer probes at the configured rate.
+                # A time-based gate keeps the requested "checks per second"
+                # honest across cameras with different native frame rates;
+                # with sleep off (default) every frame is processed at full rate.
+                if sleeping:
+                    try:
+                        probe_fps = float(self.cfg.get("sleep_probe_fps", 2.0) or 2.0)
+                    except Exception:
+                        probe_fps = 2.0
+                    probe_fps = min(max(1.0, probe_fps), max(1.0, self._caps["fps"]))
+                    interval = 1.0 / probe_fps
+                    if now_sleep_probe and (clock() - now_sleep_probe) < interval:
+                        nap(0.01)
+                        continue
+                    now_sleep_probe = clock()
 
                 now = clock()
 
@@ -909,10 +945,7 @@ class SlightMouse:
                                 self._fullscreen_since = None
                                 self._fullscreen_fired = False
 
-                        if self.gesture == self.disable_gesture != prev_gesture:
-                            self.disable_gesture.action()
-
-                        elif self.react_to_gestures:
+                        if self.react_to_gestures:
                             try:
                                 if self.gesture.is_continuous or (self.gesture != prev_gesture):
                                     self.gesture.action(prev_hand_landmarks, hand_landmarks)
