@@ -276,6 +276,11 @@ class SettingsWindow:
         self._button(foot, "Save", self._save, accent=True).pack(side="right")
         self._button(foot, "Cancel", self.close).pack(side="right", padx=(0, 8))
         self._button(foot, "Reset to defaults", self._reset).pack(side="left")
+        self._button(foot, "Check for updates", self._check_updates).pack(side="left", padx=(8, 0))
+        self.update_status = tk.Label(
+            foot, text="", bg=pal["bg"], fg=pal["muted"],
+            font=("Segoe UI", 8), anchor="w")
+        self.update_status.pack(side="left", padx=(10, 0))
 
         self._render_tab()
 
@@ -299,6 +304,33 @@ class SettingsWindow:
     def _switch(self, tab):
         self.tab = tab
         self._rebuild()
+
+    def _check_updates(self):
+        """Check GitHub for a newer version; offer to install it."""
+        import updater
+        self.update_status.configure(text="Checking...")
+        self.update_status.update_idletasks()
+
+        def done(available, remote):
+            def on_ui():
+                if not available:
+                    self.update_status.configure(
+                        text=("Up to date - %s" % updater.VERSION) if remote
+                        else "Check failed - is gh logged in?")
+                    return
+                self.update_status.configure(text="Update available: %s" % remote)
+                if messagebox.askyesno(
+                        "SlightMouse update",
+                        "A newer version (%s) is available.\nUpdate now? "
+                        "The app will restart and your settings will be kept."
+                        % remote, parent=self.win):
+                    ok, msg = updater.apply()
+                    self.update_status.configure(text=msg)
+            try:
+                self.win.after(0, on_ui)
+            except Exception:
+                pass
+        updater.check_async(done)
 
     def _reset(self):
         if not messagebox.askyesno("SlightMouse", "Reset every setting to its default?",
