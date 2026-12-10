@@ -177,6 +177,9 @@ class SettingsWindow:
             "sleep_on": tk.BooleanVar(value=float(s.get("sleep_after", 0)) > 0),
             "sleep_text": tk.StringVar(
                 value=cfgmod.format_duration(s.get("sleep_after", 0))),
+            "sleep_probe_fps": tk.DoubleVar(value=min(
+                self._caps["fps"],
+                max(1.0, float(s.get("sleep_probe_fps", 2.0) or 2.0)))),
             "clap_sensitivity": tk.StringVar(
                 value=s.get("clap_sensitivity", "loose")),
             "autostart": tk.BooleanVar(value=shortcuts.autostart_enabled()),
@@ -207,6 +210,8 @@ class SettingsWindow:
                           else chosen_fps)
         s["sleep_after"] = (cfgmod.parse_duration(v["sleep_text"].get())
                             if v["sleep_on"].get() else 0.0)
+        s["sleep_probe_fps"] = round(
+            min(self._caps["fps"], max(1.0, float(v["sleep_probe_fps"].get()))), 1)
         s["clap_sensitivity"] = v["clap_sensitivity"].get()
         s["gestures"]["disabled"] = [
             key for key, var in v["builtin"].items() if not var.get()
@@ -276,6 +281,11 @@ class SettingsWindow:
         self._button(foot, "Save", self._save, accent=True).pack(side="right")
         self._button(foot, "Cancel", self.close).pack(side="right", padx=(0, 8))
         self._button(foot, "Reset to defaults", self._reset).pack(side="left")
+        self._button(foot, "Check for updates", self._check_updates).pack(side="left", padx=(8, 0))
+        self.update_status = tk.Label(
+            foot, text="", bg=pal["bg"], fg=pal["muted"],
+            font=("Segoe UI", 8), anchor="w")
+        self.update_status.pack(side="left", padx=(10, 0))
 
         self._render_tab()
 
@@ -299,6 +309,33 @@ class SettingsWindow:
     def _switch(self, tab):
         self.tab = tab
         self._rebuild()
+
+    def _check_updates(self):
+        """Check GitHub for a newer version; offer to install it."""
+        import updater
+        self.update_status.configure(text="Checking...")
+        self.update_status.update_idletasks()
+
+        def done(available, remote):
+            def on_ui():
+                if not available:
+                    self.update_status.configure(
+                        text=("Up to date - %s" % updater.VERSION) if remote
+                        else "Check failed - is gh logged in?")
+                    return
+                self.update_status.configure(text="Update available: %s" % remote)
+                if messagebox.askyesno(
+                        "SlightMouse update",
+                        "A newer version (%s) is available.\nUpdate now? "
+                        "The app will restart and your settings will be kept."
+                        % remote, parent=self.win):
+                    ok, msg = updater.apply()
+                    self.update_status.configure(text=msg)
+            try:
+                self.win.after(0, on_ui)
+            except Exception:
+                pass
+        updater.check_async(done)
 
     def _reset(self):
         if not messagebox.askyesno("SlightMouse", "Reset every setting to its default?",
@@ -498,6 +535,17 @@ class SettingsWindow:
                          "Sleep is skipped while the gesture recorder is open "
                          "so recording always runs at full rate. A hand "
                          "re-entering the frame wakes the app immediately.")
+
+        # Sleep-time probe rate: how many frames per second MediaPipe checks
+        # while asleep. Max is this camera's own reported FPS.
+        self._slider(card, "Check frames per second (while asleep)",
+                     self.v["sleep_probe_fps"], 1.0,
+                     max(1.0, self._caps["fps"]), 1.0,
+                     lambda value: "%g fps" % value)
+        self._hint(card, "While asleep, the app checks frames for a hand coming "
+                         "back at the rate above. Higher wakes faster but uses "
+                         "more CPU. This camera reports up to %g fps."
+                   % self._caps["fps"])
 
         self._section("Clap sensitivity")
         card = self._card()
