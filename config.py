@@ -1,8 +1,13 @@
 """Persistent user settings for SlightMouse.
 
-Everything lives in one JSON file:
+Everything lives in one JSON file, stored beside the program (like a normal
+installed app) so an update replaces the code but keeps the same settings:
 
-    %LOCALAPPDATA%\\SlightMouse\\config.json
+    <program folder>\\config.json
+
+Existing settings from the old %LOCALAPPDATA%\\SlightMouse\\config.json are
+migrated automatically on first run.  A fallback to LOCALAPPDATA is used only
+if the program folder is read-only.
 
 The file is optional: missing or broken files fall back to DEFAULTS.  The tray
 icon's Settings window edits a copy of this dict, and ``save()`` normalises and
@@ -16,6 +21,7 @@ import json
 import math
 import os
 import re
+import sys
 import threading
 
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -52,14 +58,12 @@ DEFAULTS = {
 BUILTIN_GESTURES = [
     ("scroll", "Right fist — scroll"),
     ("volume", "Left fist — volume / brightness"),
-    ("horns", "Horns — pause gestures"),
     ("alt_tab", "Right ring — Alt+Tab"),
     ("ctrl_tab", "Left ring — Ctrl+Tab"),
     ("left_click", "Pinch index — left click"),
     ("right_click", "Pinch middle — right click"),
     ("middle_click", "Pinch index+middle — middle click"),
     ("fullscreen", "V pose — fullscreen"),
-    ("back", "Thumb in palm — back (Alt+Left)"),
     ("snap", "Left snap — toggle skeleton"),
     ("clap", "Single clap — media play / pause"),
 ]
@@ -69,9 +73,7 @@ CUSTOM_PATTERNS = [
     ("fist", "Fist"),
     ("palm", "Open palm"),
     ("peace", "Peace / V"),
-    ("horns", "Horns"),
     ("ring", "Ring finger"),
-    ("thumb_in_palm", "Thumb in palm"),
     ("pinch_index", "Pinch index"),
     ("pinch_middle", "Pinch middle"),
     ("pinch_ring", "Pinch ring"),
@@ -119,13 +121,55 @@ _lock = threading.Lock()
 _cfg = None
 
 
-def config_dir() -> str:
+def program_dir() -> str:
+    """Folder the app is installed in (where config.json now lives)."""
+    try:
+        if getattr(sys, "frozen", False):
+            return os.path.dirname(sys.executable)
+    except Exception:
+        pass
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+def _legacy_config_path() -> str:
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "SlightMouse")
+    return os.path.join(base, "SlightMouse", "config.json")
+
+
+def config_dir() -> str:
+    # Prefer the program folder. If it is read-only (e.g. installed under
+    # Program Files without admin), fall back to the per-user folder.
+    d = program_dir()
+    try:
+        probe = os.path.join(d, ".slightmouse_write_test")
+        with open(probe, "w", encoding="utf-8") as fh:
+            fh.write("")
+        os.remove(probe)
+        return d
+    except Exception:
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        d = os.path.join(base, "SlightMouse")
+        try:
+            os.makedirs(d, exist_ok=True)
+        except Exception:
+            pass
+        return d
 
 
 def config_path() -> str:
-    return os.path.join(config_dir(), "config.json")
+    path = os.path.join(config_dir(), "config.json")
+    # One-time migration from the old LOCALAPPDATA location.
+    if not os.path.exists(path):
+        old = _legacy_config_path()
+        if os.path.exists(old):
+            try:
+                with open(old, "r", encoding="utf-8") as fh:
+                    data = fh.read()
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(data)
+            except Exception:
+                pass
+    return path
 
 
 _SLEEP_OFF = {"off", "never", "disabled", "none", "no", "0"}
