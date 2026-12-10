@@ -10,4 +10,5 @@ class RPinchGesture(Gesture):
 
     def match(self, hand_landmarks, handedness) -> bool:
         return (handedness == self.hand
-                and self.pinch_ratio(hand_landmarks, 12) < PINCH_RATIO)
+                and self.pinch_ratio(hand_landmarks, 12) < PINCH_RATIO
+                and self.pinch_allowed(hand_landmarks, 12))
