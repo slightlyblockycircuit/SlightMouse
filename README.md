@@ -50,9 +50,7 @@ the app grows.
 | Right | Pinch index + middle | Middle click |
 | Right | Fist | Smooth scroll (both directions) |
 | Left | Fist | Volume and brightness |
-| Right | Thumb in palm | Browser Back (Alt+Left) |
 | Right | V / peace sign | Fullscreen in media players and YouTube |
-| Right | Horns | Pause all gestures until shown again |
 | Right | Ring finger | Hold Alt+Tab |
 | Left | Ring finger | Hold Ctrl+Tab |
 | Left | Finger snap | Show / hide the skeleton |
