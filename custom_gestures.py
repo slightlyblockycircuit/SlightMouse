@@ -78,14 +78,9 @@ def match_pattern(pattern: str, bent, lm, state=None) -> bool:
     if pattern == "peace":
         return (8 not in bent and 12 not in bent
                 and 16 in bent and 20 in bent)
-    if pattern == "horns":
-        return (8 not in bent and 12 in bent
-                and 16 in bent and 20 not in bent)
     if pattern == "ring":
         return (8 not in bent and 12 not in bent
                 and 16 in bent and 20 not in bent)
-    if pattern == "thumb_in_palm":
-        return not bent and lm.landmark[4].x < lm.landmark[9].x
     if pattern == "pinch_index":
         return _relative(lm, 4, 8) < 1.7
     if pattern == "pinch_middle":

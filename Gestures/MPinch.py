@@ -29,4 +29,5 @@ class MPinchGesture(Gesture):
         index_d = self.distance_3d(thumb_tip, index_tip) / palm
         middle_d = self.distance_3d(thumb_tip, middle_tip) / palm
         # Easier to trigger - more lenient
-        return index_d < 1.6 and middle_d < 1.6
+        return (index_d < 1.6 and middle_d < 1.6
+                and self.pinch_allowed(hand_landmarks, (8, 12)))

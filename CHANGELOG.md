@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.3.1
+
+- Left-hand fist now reliably controls volume (up/down) and brightness
+  (left/right) instead of firing a right click.
+- Hand roles are assigned from MediaPipe's handedness label (position only
+  breaks ties), so a hand can no longer steal the other hand's role.
+- A fist rolled sideways (one fingertip hidden behind its joint) is now
+  detected as a fist via the 3D fold check instead of falling through to
+  pinch clicks.
+
+## v0.3
+
+- Sleep-time frame check rate slider: choose how many frames per second the
+  camera is checked while asleep, from 1 up to the camera's own maximum.
+- Fixed phantom clicks from a folded hand with the hole aimed at the camera:
+  pinch clicks now reject that foreshortened pose.
+- Removed the Horns gesture and the thumb-in-palm gesture.
+
 ## v0.1
 
 First public release.
