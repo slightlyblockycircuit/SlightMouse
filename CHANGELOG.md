@@ -12,11 +12,19 @@
 
 ## v0.3
 
-- Sleep-time frame check rate slider: choose how many frames per second the
-  camera is checked while asleep, from 1 up to the camera's own maximum.
 - Fixed phantom clicks from a folded hand with the hole aimed at the camera:
   pinch clicks now reject that foreshortened pose.
-- Removed the Horns gesture and the thumb-in-palm gesture.
+- Removed the retired Horns and ThumbInPalm gesture files.
+
+## v0.2.5
+
+- Sleep-time frame check rate slider: choose how many frames per second the
+  camera is checked while asleep, from 1 up to the camera's own maximum.
+
+## v0.2
+
+- Retired the horn and thumb-in-palm gestures.
+- Added the updater and moved settings to a config file in the program folder.
 
 ## v0.1
 

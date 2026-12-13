@@ -1,5 +1,7 @@
 # SlightMouse
 
+> **Latest version: [V0.3.1](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.3.1)** — released 13 Dec 2026. This is what `main` contains.
+
 Use your webcam and a few hand gestures to move the mouse, click, scroll and
 fire off shortcuts. SlightMouse lives in the system tray; it doesn't keep a
 window open unless you ask for Settings.
@@ -10,10 +12,21 @@ replace your keyboard, but it covers the things you do over and over.
 
 ## Where this is at
 
-This is the first version on GitHub — **v0.1**. It includes everything up to
-the desktop shortcut and the start-when-you-sign-in option. There's no older
-public release behind it; this repo starts here. I'll add newer versions as
-the app grows.
+The current release is **V0.3.1**, which is what you get from `main`. Older
+versions are kept as branches and Releases so you can compare or roll back.
+The list below is always newest first.
+
+## All versions (newest first)
+
+| Version | Released | What changed | Source |
+| --- | --- | --- | --- |
+| **V0.3.1** | 13 Dec 2026 | Left-hand fist reliably controls volume/brightness; hand roles come from the handedness label; sideways-rolled fist detected correctly | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.3.1) · [main](https://github.com/slightlyblockycircuit/SlightMouse/tree/main) |
+| V0.3 | 10 Dec 2026 | Removed the retired Horns and ThumbInPalm gestures; fixed phantom clicks from a folded hand with the hole aimed at the camera | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.3) · [branch](https://github.com/slightlyblockycircuit/SlightMouse/tree/v0.3) |
+| V0.2.5 | 10 Dec 2026 | Added a configurable sleep-time frame check rate | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.2.5) · [branch](https://github.com/slightlyblockycircuit/SlightMouse/tree/v0.2.5) |
+| V0.2 | 10 Dec 2026 | Retired the horn/thumb-palm gestures; added the updater and program-folder config | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.2) · [branch](https://github.com/slightlyblockycircuit/SlightMouse/tree/v0.2) |
+| V0.1 | 29 Nov 2026 | First public release | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.1) |
+
+The full change history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What it can do
 
