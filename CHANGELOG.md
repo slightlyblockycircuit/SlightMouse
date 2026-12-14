@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0
+
+- Added `install_program_files.bat`: one-click install into
+  `C:\Program Files\SlightMouse`, desktop shortcut, optional start-at-login,
+  and dependency setup.
+- Updates now mirror the program files (removing stale files) while keeping
+  `config.json` and `.venv` untouched, then relaunch the app.
+- The MediaPipe hand model is downloaded at install time instead of being
+  bundled in the repository.
+- Settings remain in the program folder and survive every update.
+
 ## v0.3.1
 
 - Left-hand fist now reliably controls volume (up/down) and brightness
