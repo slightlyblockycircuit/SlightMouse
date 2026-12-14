@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.1
+
+- Replaced `start.bat` and `install_program_files.bat` with a single
+  `SLIGHTMOUSE_LAUNCH.bat` that downloads dependencies and the hand model,
+  installs into Program Files, creates the desktop shortcut, asks about
+  start-at-login, and can launch.
+- The updater preserves `SLIGHTMOUSE_LAUNCH.bat` along with config and venv.
+
 ## v0.3.1
 
 - Left-hand fist now reliably controls volume (up/down) and brightness
