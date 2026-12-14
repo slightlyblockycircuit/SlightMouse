@@ -1,6 +1,6 @@
 # SlightMouse
 
-> **Latest version: [V0.3.1](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.3.1)** — released 13 Dec 2026. This is what `main` contains.
+> **Latest version: [V0.4.1](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.4.1)** — released 14 Dec 2026. This is what `main` will contain once PR #2 is merged.
 
 Use your webcam and a few hand gestures to move the mouse, click, scroll and
 fire off shortcuts. SlightMouse lives in the system tray; it doesn't keep a
@@ -12,15 +12,22 @@ replace your keyboard, but it covers the things you do over and over.
 
 ## Where this is at
 
-The current release is **V0.3.1**, which is what you get from `main`. Older
-versions are kept as branches and Releases so you can compare or roll back.
-The list below is always newest first.
+The current release is **V0.4.1**. Older versions are kept as branches and
+Releases so you can compare or roll back. The list below is always newest first.
+
+On Windows, there is a **single one-click file: `SLIGHTMOUSE_LAUNCH.bat`**. It
+downloads the dependencies and the MediaPipe hand model, installs/updates the
+app in `C:\Program Files\SlightMouse`, creates a Desktop shortcut, asks whether
+to start at sign-in, and can launch immediately. No model or virtualenv is
+stored in this repository.
 
 ## All versions (newest first)
 
 | Version | Released | What changed | Source |
 | --- | --- | --- | --- |
-| **V0.3.1** | 13 Dec 2026 | Left-hand fist reliably controls volume/brightness; hand roles come from the handedness label; sideways-rolled fist detected correctly | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.3.1) · [main](https://github.com/slightlyblockycircuit/SlightMouse/tree/main) |
+| **V0.4.1** | 14 Dec 2026 | Replaced the two batch files with one `SLIGHTMOUSE_LAUNCH.bat` that does install, setup and launch | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.4.1) · [release branch](https://github.com/slightlyblockycircuit/SlightMouse/tree/release/v0.4.1) |
+| V0.4.0 | 14 Dec 2026 | Added Program Files installer, desktop shortcut, start-at-login prompt and config-preserving updates | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.4.0) |
+| V0.3.1 | 13 Dec 2026 | Left-hand fist reliably controls volume/brightness; hand roles come from the handedness label; sideways-rolled fist detected correctly | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.3.1) |
 | V0.3 | 10 Dec 2026 | Removed the retired Horns and ThumbInPalm gestures; fixed phantom clicks from a folded hand with the hole aimed at the camera | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.3) · [branch](https://github.com/slightlyblockycircuit/SlightMouse/tree/v0.3) |
 | V0.2.5 | 10 Dec 2026 | Added a configurable sleep-time frame check rate | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.2.5) · [branch](https://github.com/slightlyblockycircuit/SlightMouse/tree/v0.2.5) |
 | V0.2 | 10 Dec 2026 | Retired the horn/thumb-palm gestures; added the updater and program-folder config | [Release](https://github.com/slightlyblockycircuit/SlightMouse/releases/tag/v0.2) · [branch](https://github.com/slightlyblockycircuit/SlightMouse/tree/v0.2) |

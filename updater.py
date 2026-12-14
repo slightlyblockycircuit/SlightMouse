@@ -2,7 +2,9 @@
 
 Checks GitHub for a newer VERSION, downloads a zipball of the repo into a temp
 folder, then hands off to a small batch script that waits for this process to
-exit, replaces the program files, keeps config.json, and relaunches the app.
+exit, mirrors the program files (so files removed upstream are removed too),
+keeps config.json and .venv untouched, and relaunches the app. This is designed
+for a normal install under C:\\Program Files\\SlightMouse.
 
 The repo is public; `gh` is used only if available, otherwise the public raw
 URL is used. Nothing is ever uploaded or pushed by the app.
@@ -21,7 +23,7 @@ import zipfile
 
 REPO = "slightlyblockycircuit/SlightMouse"
 BRANCH = "main"
-VERSION = "0.3.1"          # this build (V0.3.1)
+VERSION = "0.4.1"          # this build (V0.4.1)
 VERSION_FILE = "VERSION"  # file in the repo root: "1.1" etc
 CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
@@ -100,6 +102,26 @@ def _app_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
+def _write_apply_bat(src, app, pid, bat):
+    """Write the batch file that swaps program files after this process exits.
+
+    Only code files are mirrored. config.json (user settings), .venv (the
+    installed environment) and the local icon/shortcut helpers are preserved.
+    Kept separate from apply() so it can be tested without downloading.
+    """
+    lines = [
+        "@echo off",
+        ":wait",
+        'tasklist /FI "PID eq %d" 2>nul | find "%d" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)' % (pid, pid),
+        'robocopy "%s" "%s" /MIR /XD .venv __pycache__ /XF config.json SLIGHTMOUSE_LAUNCH.bat apply.bat SlightMouse.ico /NFL /NDL /NJH /NJS /NP >nul' % (src, app),
+        'start "" /D "%s" "%s\\.venv\\Scripts\\pythonw.exe" "%s\\start_slightmouse_v4.pyw"' % (app, app, app),
+        'del "%~f0"',
+        "",
+    ]
+    with open(bat, "w", encoding="utf-8", newline="") as fh:
+        fh.write("\r\n".join(lines))
+
+
 def apply():
     """Download + stage an update, then schedule the swap on process exit.
 
@@ -131,24 +153,11 @@ def apply():
         return False, "Update package is missing SlightMouse files"
     src = os.path.join(staging, roots[0])
 
-    # IMPORTANT: config.json in the program folder is never touched.
     app = _app_dir()
     bat = os.path.join(staging, "apply.bat")
     pid = os.getpid()
     try:
-        with open(bat, "w", encoding="utf-8") as fh:
-            fh.write("@echo off\r\n")
-            fh.write(":wait\r\n")
-            fh.write('tasklist /FI "PID eq %d" 2>nul | find "%d" >nul && (ping -n 2 127.0.0.1 >nul & goto wait)\r\n' % (pid, pid))
-            # Copy every new/updated program file over the old ones.
-            fh.write('xcopy /E /I /Y /Q "%s\\*" "%s\\" >nul\r\n' % (src, app))
-            # Remove gesture files that no longer exist in the new version.
-            fh.write('if exist "%s\\Gestures\\Horns.py" del /Q "%s\\Gestures\\Horns.py" >nul\r\n' % (app, app))
-            fh.write('if exist "%s\\Gestures\\ThumbInPalm.py" del /Q "%s\\Gestures\\ThumbInPalm.py" >nul\r\n' % (app, app))
-            # Relaunch using the same interpreter / launcher style.
-            launcher = "start_slightmouse_v4.pyw"
-            fh.write('start "" "%s\\%s"\r\n' % (app, launcher))
-            fh.write('del "%%~f0"\r\n')
+        _write_apply_bat(src, app, pid, bat)
     except Exception as e:
         return False, "Cannot write updater: %s" % e
 
