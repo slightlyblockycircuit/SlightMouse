@@ -1,0 +1,4 @@
+# Install locally on the user's PC; heavy runtimes/models are NOT shipped.
+Pillow
+mediapipe
+opencv-python
