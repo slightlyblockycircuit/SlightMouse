@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions
-title SlightMouse V0.4.1 - Build and Launch
+title SlightMouse V0.4.3 - Build and Launch
 
 rem ==========================================================
-rem  SlightMouse V0.4.1 - ONE file does everything:
+rem  SlightMouse V0.4.3 - ONE file does everything:
 rem  1. Downloads dependencies and the MediaPipe hand model
 rem  2. Installs/updates the app in C:\Program Files\SlightMouse
 rem  3. Creates a Desktop shortcut
@@ -14,17 +14,38 @@ rem  Test switches: /silent-boot or /silent-noboot
 rem ==========================================================
 
 rem ---- Self-elevate so Program Files is writable ----
-net session >nul 2>&1
+rem "net session" is not a reliable admin test (it can succeed unelevated),
+rem so ask the Windows token directly.
+powershell -NoProfile -Command "if (([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { exit 0 } else { exit 1 }"
 if errorlevel 1 goto ELEVATE
 goto ADMIN_OK
 :ELEVATE
-echo Requesting administrator rights...
-powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList '%*' -Verb RunAs"
+echo Requesting administrator rights - please allow the Windows UAC prompt ...
+rem Start-Process rejects an empty -ArgumentList, so only pass it when set.
+set "ELEV_ARGS=%*"
+if not defined ELEV_ARGS goto ELEVATE_PLAIN
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -ArgumentList '%*' -Verb RunAs"
+goto ELEVATE_ASKED
+:ELEVATE_PLAIN
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+:ELEVATE_ASKED
+if errorlevel 1 (
+  echo.
+  echo Administrator rights were not granted.
+  echo Right-click this file and choose "Run as administrator" to install SlightMouse.
+  pause
+)
 exit /b
 
 :ADMIN_OK
 cd /d "%~dp0"
+rem Program files may sit in a subfolder next to this launcher (like the
+rem SlightMouse-0.4.1\main.py layout) or directly beside it.  Use whichever
+rem folder actually contains main.py.
 set "SRC=%~dp0"
+if exist "%~dp0main.py" goto SRC_READY
+for /d %%D in ("%~dp0*") do if exist "%%D\main.py" set "SRC=%%D\"
+:SRC_READY
 if "%SRC:~-1%"=="\" set "SRC=%SRC:~0,-1%"
 set "DEST=%ProgramFiles%\SlightMouse"
 set "BOOT_ANSWER="
@@ -39,7 +60,7 @@ if /I "%~1"=="/silent-noboot" (
 )
 
 echo ============================================
-echo  SlightMouse V0.4.1 - build and launch
+echo  SlightMouse V0.4.3 - build and launch
 echo  Program folder: %DEST%
 echo ============================================
 echo.
@@ -127,7 +148,7 @@ set "LAUNCH_ANSWER=N"
 if /I "%LAUNCH_ANSWER%"=="Y" start "" /D "%DEST%" "%SM_PYW%" "%SM_SCRIPT%"
 
 echo.
-echo Done. SlightMouse V0.4.1 is installed in %DEST%
+echo Done. SlightMouse V0.4.3 is installed in %DEST%
 echo Settings stay in %DEST%\config.json across updates.
 exit /b 0
 
